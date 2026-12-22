@@ -156,10 +156,12 @@ ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets pattern)
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
 # go path
-export PATH="/home/loxley/gosdk/go1.22.2/bin:/home/loxley/go/bin:$PATH"
+export PATH="/home/loxley/gosdk/go1.27.5/bin:/home/loxley/go/bin:$PATH"
 
 # krew
 export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
+
+export PATH="$HOME/.local/bin:$PATH"
 
 # vi/vim to nvim
 alias vi="nvim"
@@ -172,12 +174,12 @@ alias lg="lazygit"
 # eza
 export EZA_GRID_ROWS=20
 #export EZA_ICONS_AUTO=yes
-alias ls='eza --color=always --git --hyperlink' # my preferred listing
-alias l='eza -al --color=always --group-directories-first --git --grid --hyperlink' # my preferred listing
-alias ll='eza -l --color=always --group-directories-first --git --grid --hyperlink' # my preferred listing
-alias la='eza -al --color=always --group-directories-first --git --hyperlink' # my preferred listing
-alias lt='eza -al -snew --color=always --group-directories-first --git --grid --hyperlink' # my preferred listing
-alias lr='eza -al --color=always --group-directories-first --git --grid --tree --level=3 --hyperlink' # my preferred listing
+alias ls='eza --color=always --git --hyperlink=auto' # my preferred listing
+alias l='eza -al --color=always --group-directories-first --git --grid --hyperlink=auto' # my preferred listing
+alias ll='eza -l --color=always --group-directories-first --git --grid --hyperlink=auto' # my preferred listing
+alias la='eza -al --color=always --group-directories-first --git --hyperlink=auto' # my preferred listing
+alias lt='eza -al -snew --color=always --group-directories-first --git --grid --hyperlink=auto' # my preferred listing
+alias lr='eza -al --color=always --group-directories-first --git --grid --tree --level=3 --hyperlink=auto' # my preferred listing
 
 # cat/less/man to bat
 alias cat="bat --style=plain --paging=never"
@@ -190,6 +192,9 @@ export GIT_PAGER="/usr/share/git/diff-highlight/diff-highlight | less " # lazygi
 
 # kitty image viewer
 alias icat="kitten icat"
+
+# demarc
+alias amiga='demarc -w --aga --fast --xmem'
 
 # gcloud functions
 # get members for role
@@ -221,6 +226,27 @@ if [ -f '/home/loxley/.local/bin/google-cloud-sdk/completion.zsh.inc' ]; then . 
 
 # Allow gcloud to access external packages
 export CLOUDSDK_PYTHON_SITEPACKAGES=1
+
+# Android SDK
+export ANDROID_HOME=$HOME/Android/Sdk
+export ANDROID_SDK_ROOT=$HOME/Android/Sdk
+export PATH=$PATH:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator
+# Java (bundled with Android Studio)
+export JAVA_HOME=/opt/android-studio/jbr
+export PATH=$JAVA_HOME/bin:$PATH
+
+# yazi explore
+function y() {
+    local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
+    yazi "$@" --cwd-file="$tmp"
+    IFS= read -r -d '' cwd < "$tmp"
+    [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
+    rm -f -- "$tmp"
+}
+
+function hermes-remote() {
+    ssh -t foobar.loxley.se 'docker exec -it hermes hermes'
+}
 
 # Starship prompt
 eval "$(starship init zsh)"

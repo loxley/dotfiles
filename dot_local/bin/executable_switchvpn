@@ -5,22 +5,22 @@ ICON_LOCK="/home/loxley/.local/share/icons/Tela-dark/24/actions/lock.svg"
 ICON_UNLOCK="/home/loxley/.local/share/icons/Tela-dark/24/actions/lock.svg"
 
 case $MULLVAD in
-    "se-mma-wg-004")
-        echo "se-mma-wg-004 found, switching to Prisjakt"
-        notify-send -e -u normal -i $ICON_LOCK "Switching to Prisjakt VPN"
-        nmcli connection down se-mma-wg-004 && nmcli connection up Prisjakt
-        ;;
+    #"se-mma-wg-004")
+    #    echo "se-mma-wg-004 found, switching to Prisjakt"
+    #    notify-send -e -u normal -i $ICON_LOCK "Switching to Prisjakt VPN"
+    #    nmcli connection down se-mma-wg-004 && nmcli connection up Prisjakt
+    #    ;;
 
-    "Prisjakt")
-        echo "Prisjakt found, switching to se-mma-wg-004"
+    "se-mma-wg-111")
+        echo "se-mma-wg-111 found, disconnecting from VPN"
         notify-send -e -u normal -i $ICON_UNLOCK "Disconnect from VPN"
         # nmcli connection down mullvad-se1-ikea && nmcli connection up mullvad-se1
-        nmcli connection down Prisjakt
+        nmcli connection down se-mma-wg-111
         ;;
     *)
-        echo "none found, starting se-mma-wg-004"
+        echo "none found, starting se-mma-wg-111"
         notify-send -e -u normal -i $ICON_LOCK "Switching to Mullvad VPN"
-        nmcli connection up se-mma-wg-004
+        nmcli connection up se-mma-wg-111
         ;;
 esac
 

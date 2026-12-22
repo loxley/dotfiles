@@ -9,11 +9,10 @@ return {
   "AstroNvim/astrocommunity",
   -- { import = "astrocommunity.pack.lua" },
   -- import/override with your plugins folder
-  { import = "astrocommunity.motion.hop-nvim" },
-  -- { import = "astrocommunity.colorscheme.nightfox-nvim" },
-  -- { import = "astrocommunity.colorscheme.vim-moonfly-colors" },
+
+  { import = "astrocommunity.pack.python" },
+  { import = "astrocommunity.pack.go" },
+
   { import = "astrocommunity.colorscheme.catppuccin" },
-  { import = "astrocommunity.pack.rust" },
-  { import = "astrocommunity.editing-support.zen-mode-nvim" },
-  -- { import = "astrocommunity.editing-support.chatgpt-nvim" },
+  { import = "astrocommunity.motion.hop-nvim" },
 }

@@ -22,7 +22,7 @@
 		  "7": "",
 		  "8": "󰿎",
 		  "9": "",
-		  "10": "漣",
+		  "10": "",
 		  //"active": "",
 		  "default": ""
     },
@@ -55,7 +55,7 @@
     }
   },
   "clock": {
-    "format": "<span color='#ffcb8b'> {:%d %b %Y</span> <span color='#c792ea'> %R</span>}",
+    "format": "<span color='#ffcb8b'>  {:%d %b %Y</span> <span color='#c792ea'>  %R</span>}",
     "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
   },
   "tray": {
@@ -211,6 +211,16 @@
     "return-type": "json",
     //"exec": "~/.config/waybar/weather.sh Anderslöv",
     "exec": "wttrbar --location Anderslöv --custom-indicator='{ICON} {temp_C}({FeelsLikeC})°C'",
+    //"exec-if": "ping wttr.in -c1"
+  },
+  "custom/jellyfin": {
+    "format": "{}",
+    //"format-alt": "{alt}: {}",
+    //"format-alt-click": "click-right",
+    "interval": 60,
+    "return-type": "json",
+    //"exec": "~/.config/waybar/weather.sh Anderslöv",
+    "exec": "~/.config/waybar/jellyfin-sessions.py",
     //"exec-if": "ping wttr.in -c1"
   },
   "custom/disk": {

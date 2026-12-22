@@ -12,9 +12,6 @@ return {
   opts = {
     -- change colorscheme
     -- colorscheme = "astrodark",
-    -- colorscheme = "nightfox",
-    -- colorscheme = "carbonfox",
-    -- colorscheme = "moonfly",
     colorscheme = "catppuccin-mocha",
     -- AstroUI allows you to easily modify highlight groups easily for any and all colorschemes
     -- highlights = {
