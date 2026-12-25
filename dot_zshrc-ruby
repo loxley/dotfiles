@@ -248,6 +248,94 @@ function hermes-remote() {
     ssh -t foobar.loxley.se 'docker exec -it hermes hermes'
 }
 
+# herdr-core create workspace(git repo), name of agent and command to run (opencode etc)
+function hc-space() {
+    if [ "$#" -lt 2 ]; then
+        echo "Usage: hc-space <workspace> [--name <name>] -- <command>"
+        return 1
+    fi
+
+    local space="$1"
+    shift
+
+    local name="$space"
+
+    if [ "$1" = "--name" ]; then
+        if [ "$#" -lt 2 ]; then
+            echo "Missing agent name" >&2
+            return 1
+        fi
+
+        name="$2"
+        shift 2
+    fi
+
+    if [ "$1" = "--" ]; then
+        shift
+    fi
+
+    if [ "$#" -eq 0 ]; then
+        echo "No command specified" >&2
+        return 1
+    fi
+
+    local spaces id folder tab_id new_space=false
+
+    spaces=$(herdr-app ls) || return 1
+
+    id=$(printf '%s\n' "$spaces" | jq -r --arg name "$space" '
+        first(.spaces[] | select(.name == $name) | .id) // empty
+    ') || return 1
+
+    if [ -z "$id" ]; then
+        echo "Creating workspace: $space"
+        id="sp$(openssl rand -hex 16)"
+        folder="$PWD"
+        new_space=true
+    else
+        echo "Using existing workspace: $space"
+
+        folder=$(printf '%s\n' "$spaces" | jq -r --arg id "$id" '
+            .spaces[] | select(.id == $id) | .folder // empty
+        ') || return 1
+
+        folder="${folder:-$PWD}"
+    fi
+
+    tab_id="tb$(openssl rand -hex 16)"
+
+    hc run --bg --keep --no-parent \
+        --name "$name" \
+        --cwd "$folder" \
+        --label "herdr.space=$id" \
+        --label "herdr.tab=$tab_id" \
+        -- "$@" || return 1
+
+    # Wait for Herdr App to adopt the terminal.
+    local i
+    for i in {1..20}; do
+        if herdr-app do tab.rename \
+            --id "$tab_id" \
+            --name "$name" >/dev/null 2>&1; then
+
+            if [ "$new_space" = true ]; then
+                herdr-app do space.rename \
+                    --id "$id" \
+                    --name "$space"
+            fi
+
+            hc get "$name"
+            return
+        fi
+
+        sleep 0.25
+    done
+
+    echo "Agent launched, but desktop naming failed." >&2
+    echo "Tab ID: $tab_id"
+    return 1
+}
+
 # Starship prompt
 eval "$(starship init zsh)"
 
