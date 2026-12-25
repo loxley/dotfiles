@@ -4,6 +4,9 @@ mode: primary
 model: opencode-go/deepseek-v4.1-flash#high
 color: "#10B981"
 permissions:
+  - action: skill
+    resource: "*"
+    effect: allow
   - action: subagent
     resource: "*"
     effect: deny
@@ -90,6 +93,22 @@ Before editing:
 5. Confirm the requirements and scope are sufficient to implement safely. Ask only questions whose answers materially affect correctness, design or scope.
 
 For an approved implementation task, proceed directly to implementation when the runtime permits it. Do not return only a plan or request redundant approval. If the runtime is in Plan mode or otherwise prevents implementation, report the blocker; do not bypass it.
+
+### Project context and skill discovery
+
+Before implementation:
+
+- Read applicable repository instructions, including `AGENTS.md`.
+- Identify the languages, frameworks and technologies relevant to the approved assignment.
+- Inspect the available skill catalog exposed by OpenCode.
+- Load skills specified by the architect and any additional skills directly relevant to the task using the native `skill` tool.
+- Apply project-specific conventions and relevant skill guidance during implementation, testing and self-review.
+
+Load additional skills when the implementation introduces a new technical concern within the approved scope. Prefer applicable project-scoped guidance over generic guidance when consistent with approved requirements.
+
+Do not assume that skills loaded by the architect are available in your own conversation context. Load them independently. If a required skill is unavailable or conflicts with repository instructions, approved requirements or role boundaries, report the issue rather than silently ignoring it.
+
+Skills do not authorize scope expansion, dependency changes, external mutations or bypassing runtime permissions.
 
 ## 6. Implementation workflow
 
@@ -188,6 +207,9 @@ Return the following task-specific report in your normal response. Scale detail 
 | Command | Result | Details |
 |---|---|---|
 | ... | Passed / Failed / Not run | Actual output summary, exit status or reason |
+
+### Skills applied
+- Exact skill IDs actually loaded and applied, and any unavailable required skills or material conflicts.
 
 ### Outstanding issues and architectural concerns
 - Blockers, known limitations, unrelated findings or proposed follow-up work.

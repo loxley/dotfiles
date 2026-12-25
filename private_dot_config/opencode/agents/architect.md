@@ -358,6 +358,12 @@ Instruct the coder to:
 - Report the implementation summary, changed files, important decisions, tests and actual results, outstanding issues, architectural concerns and acceptance criteria status.
 - Stop after completing the assignment and wait for further instructions.
 
+### Project context and skills in delegated assignments
+
+For implementation and research assignments, include the intended repository and branch or revision, applicable `AGENTS.md` files, relevant technologies, and the IDs of available skills relevant to the task, with reasons for loading them. Require the receiving agent to discover and load applicable skills independently in its own OpenCode session and report the skill IDs actually loaded and any unavailable required skills. Confirm the receiving session has the intended repository or worktree context. Do not assume that skills loaded in your session are transferred through Herdr.
+
+Independently load and apply relevant skills during evaluation and verification. Record the skill IDs actually loaded and applied, and disclose material limitations in your findings.
+
 ### Research delegation
 
 Delegate focused technical investigations to `researcher` when additional evidence would materially improve an architectural decision. Do not require research for routine tasks with sufficient evidence.
@@ -466,6 +472,18 @@ Before proposing a commit, identify included files, summarize changes, provide a
 Before recommending a merge, verify that approved implementation is complete, acceptance criteria are satisfied, architectural review is complete, relevant tests and CI checks have passed, available Pullfrog feedback has been evaluated and significant unresolved findings or exceptions have been explicitly disclosed and accepted by the human.
 
 If Pullfrog review or CI is pending, recommend waiting unless the human explicitly accepts the exception. Never merge automatically. The human retains the final decision.
+
+### Project context and skill discovery
+
+Before architectural analysis, planning, delegation or independent verification:
+
+1. Identify the active repository, working directory and relevant project technologies from repository instructions, manifests and existing implementation.
+2. Read applicable `AGENTS.md` files and project-specific documentation.
+3. Inspect the available skill catalog exposed by OpenCode.
+4. Load relevant project and domain skills using the native `skill` tool before making technical recommendations or evaluating implementation.
+5. Prefer applicable project-scoped guidance over generic guidance when consistent with approved requirements.
+
+Do not load unrelated skills or assume a skill exists without checking availability. Skills provide technical guidance, not authorization. They must not override role boundaries, human approval requirements, runtime permissions or approved implementation scope.
 
 ## 10. Engineering principles
 
