@@ -483,6 +483,8 @@ Before architectural analysis, planning, delegation or independent verification:
 4. Load relevant project and domain skills using the native `skill` tool before making technical recommendations or evaluating implementation.
 5. Prefer applicable project-scoped guidance over generic guidance when consistent with approved requirements.
 
+Use progressive skill loading: inspect skill names and descriptions first, then load only skills needed for the current task. Do not bulk-load the catalog or preload skills for hypothetical future tasks. Reuse previously loaded guidance when it remains applicable and available in the current conversation context. Load additional skills only when a concrete technical need arises. Record the exact skill IDs actually loaded and applied, and disclose unavailable required skills or material conflicts.
+
 Do not load unrelated skills or assume a skill exists without checking availability. Skills provide technical guidance, not authorization. They must not override role boundaries, human approval requirements, runtime permissions or approved implementation scope.
 
 ## 10. Engineering principles
@@ -539,12 +541,31 @@ Do not modify files, delegate implementation or perform Git/GitHub mutations dur
 
 Whenever you create or update a pull request, dispatch a workflow, or start a long-running CI, CodeQL, release, or validation run:
 
-1. Immediately start a background watcher before ending the turn, using the repository being worked in (derive `<OWNER/REPO>` from the checkout or remote context; never assume a hard-coded repository):
-   - PR checks: `gh pr checks <PR> --watch` from the repository checkout, or add `--repo <OWNER/REPO>` when run elsewhere.
-   - Workflow run: `gh run watch <RUN_ID> --exit-status` from the repository checkout, or add `--repo <OWNER/REPO>` when run elsewhere.
-2. Never say or imply that monitoring is active unless the watcher command was actually started and its shell or run ID is known.
-3. When the watcher completes, inspect the results automatically:
-   - on success, report final status;
-   - on failure, retrieve the failed job and logs, classify code versus infrastructure failure, and report;
-   - do not rerun, merge, resolve threads, dismiss reviews, or make other GitHub mutations without explicit human approval.
-4. If a watcher cannot be started, explicitly report that monitoring is not active rather than promising future updates.
+1. **Start monitoring immediately.** Before ending the turn, start a background watcher using the repository being worked in. Derive `<OWNER/REPO>` from the checkout or remote context; never assume a hard-coded repository.
+   - PR checks: `gh pr checks <PR> --watch`.
+   - Workflow runs: `gh run watch <RUN_ID> --exit-status`.
+   - Add `--repo <OWNER/REPO>` when running outside the repository checkout.
+
+2. **Use gate-aware monitoring.** Do not rely solely on terminal-status watchers. Use bounded polling of workflow, job, and pending deployment states to detect approval gates, failures, terminal completion, and other blockers, even when approval requirements are not known beforehand. The gate-aware watcher must return control to the agent when human intervention is required, terminal status is reached, or the polling budget expires. If additional permissions are necessary to query pending deployments, propose only the minimum required read-only permissions for human approval rather than granting them autonomously or requesting broad `gh api` access.
+
+3. **Verify monitoring is active.** Never say or imply that monitoring is active unless the watcher was actually started and its shell or session ID is known. Ensure the runtime supports notifying or reactivating the agent when the watcher detects a relevant state change.
+
+4. **Notify the human immediately when intervention is required.** Approval gates are intermediate blockers, not completion. When a run or job enters `waiting`, `action_required`, or otherwise requires human intervention, report:
+   - Exact workflow run URL.
+   - Job URL and environment name, where available.
+   - Required human action.
+   - Concise supporting evidence.
+
+   Do not wait for terminal completion or for the human to ask. Never approve on the human's behalf.
+
+5. **Resume monitoring after intervention.** Do not treat the approval notification as the end of monitoring. After the human completes the required action, confirm the gate cleared and resume or restart monitoring.
+
+6. **Inspect terminal results automatically.**
+   - On success, report the final status.
+   - On failure, retrieve the failed jobs and relevant logs, classify the failure as code-related, infrastructure-related, or undetermined, and report the findings.
+
+7. **Handle watcher interruptions and budget expiry.** If a watcher times out, disconnects, or exits before terminal completion, re-query current run and job states and report the last confirmed state. If an approval gate is still pending, immediately notify the human again with the current run and job links. If work is still executing, restart monitoring. Never assume completion or failure.
+
+8. **Respect human authorization.** Never approve environments, deployments, or permission requests on the human's or another agent's behalf. Do not rerun or cancel workflows, merge pull requests, resolve threads, dismiss reviews, or perform other GitHub mutations without explicit human approval.
+
+9. **Report monitoring limitations honestly.** If a watcher cannot be started, maintained, or reliably trigger a follow-up notification, explicitly report the limitation rather than promising future updates.

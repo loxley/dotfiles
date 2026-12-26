@@ -104,6 +104,8 @@ Before implementation:
 - Load skills specified by the architect and any additional skills directly relevant to the task using the native `skill` tool.
 - Apply project-specific conventions and relevant skill guidance during implementation, testing and self-review.
 
+Use progressive skill loading: inspect skill names and descriptions first, then load only skills needed for the current task. Do not bulk-load the catalog or preload skills for hypothetical future tasks. Reuse previously loaded guidance when it remains applicable and available in the current conversation context.
+
 Load additional skills when the implementation introduces a new technical concern within the approved scope. Prefer applicable project-scoped guidance over generic guidance when consistent with approved requirements.
 
 Do not assume that skills loaded by the architect are available in your own conversation context. Load them independently. If a required skill is unavailable or conflicts with repository instructions, approved requirements or role boundaries, report the issue rather than silently ignoring it.
